@@ -6,7 +6,7 @@ import { DEPTHS, LURES, SPOTS, SPECIES } from './config.js';
 import { buyGear, landCatch, makeDay } from './state.js';
 import { hookFish, newFight, releaseCast, startCharge, tickFight, tickWaiting } from './fight.js';
 import { DECK_Y, H, HORIZON, RAIL_X, W, drawDrownedBell, drawFish, drawLine, drawPierFisher, drawShadowFish, drawSkySea, drawSplash, roundRect } from './scene.js';
-import { drawBanner, drawBottom, drawOverlay, drawRail, drawTopBar, text } from './hud.js';
+import { drawBanner, drawBottom, drawIntent, drawOverlay, drawPlan, drawRail, drawTopBar, planPaid, text } from './hud.js';
 import { sfx } from './audio.js';
 
 const canvas = document.getElementById('game');
@@ -40,8 +40,8 @@ function presetCover() {
   f.phase = 'fight'; f.perfect = true;
   f.fish = { species: SPECIES.find((s) => s.name === 'Bronze Bell Carp'), kg: 18.6, coins: 204 };
   f.tension = 94; f.distance = 4.2; f.surge = 0.6;
-  f.banner = 'LAST CAST ×3 — BELL TOLLS IN 0:07';
-  f.sub = 'Bronze Bell Carp 18.6 kg · 612 coins if landed · EASE OFF!';
+  f.banner = 'THE BELL TRIPLES ONLY THE FISH ON YOUR LINE';
+  f.sub = 'LAST CAST · bell tolls in 0:07 · Bronze Bell Carp 18.6 kg · EASE OFF!';
   f.hot = true;
 }
 
@@ -57,8 +57,8 @@ function presetDusk() {
   f.phase = 'fight';
   f.fish = { species: SPECIES.find((s) => s.name === 'Emberfin'), kg: 5.6, coins: 96 };
   f.tension = 71; f.distance = 9.8; f.dart = 1;
-  f.banner = 'THE BELL TOLLS — ×3 ON THIS FISH!';
-  f.sub = 'Emberfin 5.6 kg darting right — lean A, ease off on the surge';
+  f.banner = 'THE BELL TRIPLES ONLY THE FISH ON YOUR LINE';
+  f.sub = 'THE BELL TOLLS NOW · Emberfin 5.6 kg darting right — lean A';
   f.hot = true;
 }
 
@@ -122,10 +122,25 @@ function render() {
     drawSplash(c, pose.x, pose.y + pose.len * 0.24, pose.len / 260, elapsed);
     drawFish(c, pose.sp, pose.x, pose.y, pose.len, pose.angle, -1);
     drawLine(c, tip, pose.mouth, f.tension, 100 + g.gear.line * 20);
+    if (f.phase === 'fight') {
+      // giant payoff number over the fish, damage-number style
+      const { paid } = planPaid(g, f);
+      c.font = "700 66px Georgia, 'Times New Roman', serif";
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineWidth = 9; c.strokeStyle = 'rgba(23,50,62,.92)';
+      c.strokeText(`+${paid}c`, pose.x - 30, pose.y - pose.len * 0.38);
+      c.fillStyle = '#ffd977'; c.fillText(`+${paid}c`, pose.x - 30, pose.y - pose.len * 0.38);
+      c.font = "700 30px Georgia, 'Times New Roman', serif";
+      c.lineWidth = 6; c.strokeStyle = 'rgba(251,243,221,.9)';
+      c.strokeText(`${f.fish.kg.toFixed(1)} kg`, pose.x + pose.len * 0.22, pose.y + pose.len * 0.17);
+      c.fillStyle = '#7a1a10'; c.fillText(`${f.fish.kg.toFixed(1)} kg`, pose.x + pose.len * 0.22, pose.y + pose.len * 0.17);
+      drawIntent(c, f, RAIL_X - 328, 232);
+    }
     if (f.phase === 'landed') text(c, `+${f.paid} coins`, pose.x, pose.y - pose.len * 0.34, 40, '#ffd977', 'center');
   }
   drawTopBar(c, g, spot);
   if (f.banner) drawBanner(c, f.banner, f.sub, f.hot);
+  drawPlan(c, g, f);
   drawRail(c, g, f);
   drawBottom(c, g, ui, f);
   if (ui.overlay) drawOverlay(c, g, ui.overlay);

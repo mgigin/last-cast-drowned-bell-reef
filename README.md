@@ -11,12 +11,15 @@ catch is counted in the parchment day ledger; the tackle shop's gear changes
 the cast; twelve species wait to be stamped in the field guide, and the
 18 kg Bronze Bell Carp only answers deep water and a mud crab.
 
-- Four spots (Drowned Bell Reef, Kelp Chapel, Tide Steps, Gilded Shoal),
-  three depths, four lures — each species favours a spot, depth and lure.
-- Tension fights with telegraphed surges and darts; the line snaps at 100
-  unless braided line raises the limit.
-- The drowned bell tolls on the hour: anything landed in the bell minute —
-  and the last cast of the day — pays ×3.
+- **The bell triples only the fish on your line.** It tolls on the hour:
+  anything landed in the bell minute — and the last cast of the day — pays
+  ×3, and the PLAN strip prices every fight in frame
+  (fish coins × bell × streak = banked coins; a snap resets the streak).
+- 12 species, 1 bell boss (the Bronze Bell Carp), 4 spots, 4 lures,
+  4 tools, 3 depths — each species favours a spot, depth and lure, so the
+  guide, the shop and the ledger all feed the next cast.
+- Tension fights with NEXT/THEN telegraphed surges and darts; the line
+  snaps at 100 unless braided line raises the limit.
 - Day ledger, innkeeper's order, tackle shop, field guide, streaks, best fish.
 
 ## Run it

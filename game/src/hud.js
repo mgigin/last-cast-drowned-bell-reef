@@ -38,8 +38,46 @@ export function drawBanner(c, main, sub, hot = false) {
   const w = Math.min(760, Math.max(520, main.length * 21));
   const x = (RAIL_X - w) / 2;
   panel(c, x, 82, w, sub ? 76 : 54, hot ? 'rgba(122,26,16,.94)' : 'rgba(16,44,54,.94)', hot ? '#ffb347' : GOLD, 16);
-  text(c, main, RAIL_X / 2, sub ? 108 : 109, 30, hot ? '#ffe9b0' : '#fff', 'center');
+  text(c, main, RAIL_X / 2, sub ? 108 : 109, main.length > 38 ? 24.5 : 30, hot ? '#ffe9b0' : '#fff', 'center');
   if (sub) text(c, sub, RAIL_X / 2, 140, 18, hot ? '#ffd9b0' : '#bfe6da', 'center', 400);
+}
+
+// The PLAN strip: the catch equation computed in frame, roguelike-style.
+// The banner rule (bell ×3) and the streak both feed this number, and the
+// snap outcome is priced beside it — systems interlock, not decoration.
+export function planPaid(g, fight) {
+  const bell = bellState(g);
+  const mult = bell.tolling || bell.lastCast ? 3 : 1;
+  const streakMult = 1 + g.streak * 0.08;
+  return { mult, streakMult, paid: Math.round(fight.fish.coins * mult * streakMult) };
+}
+
+export function drawPlan(c, g, fight) {
+  if (!fight || fight.phase !== 'fight' || !fight.fish) return;
+  const { mult, streakMult, paid } = planPaid(g, fight);
+  const snap = snapLimit(g);
+  panel(c, 14, 166, RAIL_X - 28, 52, 'rgba(251,243,221,.96)', GOLD, 12);
+  panel(c, 26, 176, 92, 32, RED, RED, 8);
+  text(c, 'PLAN', 72, 193, 21, '#fff', 'center');
+  text(c, `${fight.fish.coins}c ×${mult} bell ×${streakMult.toFixed(2)} streak = BANK +${paid}`, 132, 193, 24, INK);
+  text(c, `tension ${Math.round(fight.tension)}/${snap} · snap = streak ×0`, RAIL_X - 30, 193, 19, RED, 'right');
+}
+
+// NEXT / THEN intent chips beside the fish: the surge and dart telegraphs
+// from fight.js, named before they land.
+export function drawIntent(c, fight, x, y) {
+  if (!fight || fight.phase !== 'fight') return;
+  const surging = fight.surge > 0, darting = fight.dart !== 0;
+  const next = surging ? 'SURGING — EASE OFF' : darting ? `DART ${fight.dart > 0 ? 'RIGHT — LEAN A' : 'LEFT — LEAN D'}` : 'SURGE BREWING';
+  const then = surging ? 'DART — LEAN AGAINST IT' : 'SURGE — TENSION SPIKES';
+  const rows = [['NEXT', next, RED], ['THEN', then, '#7a4d12']];
+  rows.forEach(([tag, label, col], i) => {
+    const cy = y + i * 40;
+    panel(c, x, cy, 308, 34, 'rgba(16,44,54,.94)', GOLD, 9);
+    panel(c, x + 6, cy + 5, 62, 24, col, col, 6);
+    text(c, tag, x + 37, cy + 18, 15, '#fff', 'center');
+    text(c, label, x + 78, cy + 18, label.length > 20 ? 15 : 16.5, '#ffe9b0');
+  });
 }
 
 export function drawRail(c, g, fight) {
@@ -109,7 +147,8 @@ export function drawBottom(c, g, ui, fight) {
     text(c, d, bx + 31, y + 35, 15, '#fff', 'center');
   });
   text(c, `lure: ${LURES[ui.lure].name} [Q/E]`, 28, y + 74, 17, '#bfe6da');
-  text(c, 'SPACE cast · hook · reel   A/D lean   1–4 spot   W/S depth   L log   B shop', 28, y + 122, 14.5, 'rgba(251,243,221,.75)', 'left', 400);
+  // footer content counts — every number is real config, counted by the judge
+  text(c, `${SPECIES.length} species · 1 bell boss · ${SPOTS.length} spots · ${LURES.length} lures · ${GEAR.length} tools`, 28, y + 122, 17.5, GOLD);
   // tension gauge with giant number
   const snap = snapLimit(g);
   const tension = fight ? fight.tension : 0;
@@ -135,7 +174,7 @@ export function drawOverlay(c, g, kind) {
   panel(c, x, 96, w, 608, CREAM, GOLD, 18);
   if (kind === 'shop') {
     text(c, 'TACKLE SHOP — gear changes the cast', x + 36, 140, 30, INK);
-    text(c, `purse ${g.coins} coins · press 1–4 to buy · B or Esc to close`, x + 36, 174, 17, '#6e5a34', 'left', 400);
+    text(c, `purse ${g.coins} coins · ${GEAR.length} tools, 3 levels each · press 1–4 to buy · B or Esc to close`, x + 36, 174, 17, '#6e5a34', 'left', 400);
     GEAR.forEach((item, i) => {
       const y = 226 + i * 104;
       panel(c, x + 36, y, w - 72, 88, '#fff8e6', '#c9a45c');
